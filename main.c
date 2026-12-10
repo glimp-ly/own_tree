@@ -11,7 +11,7 @@ void print_file(const char *name, int is_dir, int indent){
         printf("%s\n", name);
 }
 
-int walk(const char *path, int indent) {
+int walk(const char *path, int indent, int hidden) {
     DIR *dir = opendir(path);
     if (!dir) {
         perror("opendir");
@@ -23,7 +23,7 @@ int walk(const char *path, int indent) {
         const char *name = dp->d_name;
 
         // ignore files
-        if (strcmp(name, ".") == 0 || strcmp(name,"..") == 0){
+        if (strcmp(name, ".") == 0 || strcmp(name,"..") == 0 || (hidden && name[0] == '.')){
             continue;
         }
 
@@ -35,7 +35,7 @@ int walk(const char *path, int indent) {
             char subdir[len];
             snprintf(subdir, len, "%s/%s", path, name);
 
-            walk(subdir, indent+1);
+            walk(subdir, indent+1, hidden);
         }else {
             print_file(name, 0, indent);
         }
@@ -47,11 +47,35 @@ int walk(const char *path, int indent) {
 
 int main(int argc, char **argv){
     const char *path = "."; // default path is current dir
-    if (argc > 1) {
-        path = argv[1];
+    int hidden = 1;
+
+    if (argc > 3){
+        printf("Error\nUsage: <command> <path> < -sh or --show_hidden >\nUsage: <command>\n");
+        return 1;
     }
 
-    int err = walk(path, 0);
+    if (argc > 1) {
+        if (argv[1][0] != '-') {
+            path = argv[1];
+        } else if (strcmp(argv[1],"-sh") == 0 || strcmp(argv[1], "--show_hidden") == 0) {
+            hidden = 0;
+        } else {
+            printf("Error\nUsage: <command> <path> < -sh or --show_hidden >\nUsage: <command>\n");
+            return 1;
+        }
+    }
+
+    if (argc > 2) {
+        if (strcmp(argv[2],"-sh") == 0 || strcmp(argv[2], "--show_hidden") == 0) {
+            hidden = 0;
+        } else {
+            printf("Error\nUsage: <command> <path> < -sh or --show_hidden >\nUsage: <command>\n");
+            return 1;
+        }
+
+    }
+
+    int err = walk(path, 0, hidden);
 
     return err;
 }

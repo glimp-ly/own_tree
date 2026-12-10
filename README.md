@@ -18,3 +18,15 @@ cc main.c
 ```bash
 ./a.out
 ```
+
+## Usage 
+
+``` bash
+
+./a.out <path> < -sh or --show_hidden>
+./a.out <path>
+./a.out < -sh or --show_hidden > 
+```
+```
+```
+
