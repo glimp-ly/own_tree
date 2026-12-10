@@ -27,6 +27,4 @@ cc main.c
 ./a.out <path>
 ./a.out < -sh or --show_hidden > 
 ```
-```
-```
 
